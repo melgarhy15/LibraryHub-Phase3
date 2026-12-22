@@ -1,0 +1,17 @@
+{# TEMPORARY fallback so pages 7 and 8 run on their own. #}
+{# templates/base.html (Amr's) overrides this automatically; delete this file after the merge. #}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LibraryHub{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header><a href="{% url 'library:manage_books' %}" class="logo">📚 LibraryHub</a></header>
+    {% for message in messages %}<p class="page-container" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+</body>
+</html>
