@@ -1,0 +1,4 @@
+.table-scroll { overflow-x: auto; }
+.row-actions { white-space: nowrap; }
+.field-errors .errorlist { color: #b91c1c; margin: 0.35rem 0 0; padding-left: 1.1rem; }
+#book-form :user-invalid { border-color: #b91c1c; }
