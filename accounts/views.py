@@ -12,7 +12,7 @@ def register_view(request):
         if form.is_valid():
             user = form.save()
             login(request, user)
-            messages.success(request, 'تم إنشاء الحساب وتسجيل الدخول بنجاح!')
+            messages.success(request, f'Welcome to LibraryHub, {user.username}! Your account was created successfully.')
             return redirect('/')
     else:
         form = RegisterForm()
@@ -26,7 +26,7 @@ def login_view(request):
         if form.is_valid():
             user = form.get_user()
             login(request, user)
-            messages.success(request, f'أهلاً بيك يا {user.username}!')
+            messages.success(request, f'Welcome back, {user.username}!')
             return redirect('/')
     else:
         form = AuthenticationForm()
@@ -34,5 +34,5 @@ def login_view(request):
 
 def logout_view(request):
     logout(request)
-    messages.info(request, 'تم تسجيل الخروج بنجاح.')
+    messages.info(request, 'You have been logged out. See you soon!')
     return redirect('/accounts/login/')

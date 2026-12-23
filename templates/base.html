@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LibraryHub{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header>
+        <a href="{% url 'library:home' %}" class="logo">📚 LibraryHub</a>
+        <nav>
+            <ul>
+                <li><a href="{% url 'library:home' %}" class="{% if request.path == '/' %}active{% endif %}">Home</a></li>
+                <li><a href="{% url 'library:catalog' %}" class="{% if '/catalog/' in request.path or '/books/' in request.path %}active{% endif %}">Browse Books</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'library:my_borrowed' %}" class="{% if '/my-borrowed/' in request.path %}active{% endif %}">My Borrowed</a></li>
+                    {% if user.role == 'admin' %}
+                        <li><a href="{% url 'library:manage_books' %}" class="{% if '/manage/' in request.path %}active{% endif %}">Admin Dashboard</a></li>
+                    {% endif %}
+                    <li><span class="role-badge">{{ user.username }}</span></li>
+                    <li>
+                        <form method="post" action="{% url 'accounts:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn nav-logout">Logout</button>
+                        </form>
+                    </li>
+                {% else %}
+                    {% if request.path != '/accounts/login/' %}
+                        <li><a href="{% url 'accounts:login' %}" class="nav-login">Login</a></li>
+                    {% endif %}
+                    {% if request.path != '/accounts/register/' %}
+                        <li><a href="{% url 'accounts:register' %}" class="btn btn-primary">Sign Up</a></li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    {% if messages %}
+        <div class="page-container">
+            {% for message in messages %}
+                <p role="status" class="message-bar message-{{ message.tags|default:'info' }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <footer>LibraryHub — Online Library Management System</footer>
+    <script src="{% static 'js/validation.js' %}"></script>
+</body>
+</html>

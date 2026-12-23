@@ -1703,3 +1703,121 @@ header nav ul a.active::after {
   background-color: #f28c28;
   border-radius: 2px;
 }
+
+
+/* === Smooth page transitions === */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: page-fade-out 0.18s ease both;
+}
+
+::view-transition-new(root) {
+  animation: page-fade-in 0.28s ease both;
+}
+
+@keyframes page-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes page-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Fallback for browsers without View Transitions */
+main {
+  animation: page-fade-in 0.35s ease both;
+}
+
+a, .btn, input, select, textarea {
+  transition: color 0.2s ease, background-color 0.2s ease,
+    border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main, ::view-transition-old(root), ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+
+/* === Professional polish === */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 14px rgba(30, 66, 103, 0.08);
+}
+
+nav a.active {
+  color: var(--primary-color);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--accent-color);
+  padding-bottom: 0.35rem;
+}
+
+.nav-login {
+  color: #ffffff;
+  background-color: #27ae60;
+  font-weight: 700;
+  border: 1.5px solid #27ae60;
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+}
+
+.nav-login:hover {
+  background-color: #1e7a46;
+  border-color: #1e7a46;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(39, 174, 96, 0.35);
+}
+
+.nav-logout {
+  color: #c0392b;
+  background-color: transparent;
+  font-weight: 700;
+  border: 1.5px solid #c0392b;
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+}
+
+.nav-logout:hover {
+  background-color: #c0392b;
+  color: #ffffff;
+}
+
+.message-bar {
+  max-width: 760px;
+  margin: 1rem auto 0;
+  padding: 0.85rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(30, 66, 103, 0.08);
+}
+
+.message-success { background: #e8f7ee; border-color: #a9dfbf; color: #1e7a46; }
+.message-error { background: #fdecea; border-color: #f5b7b1; color: #922b21; }
+.message-info { background: #eaf2f8; border-color: #aed6f1; color: #1e5a8a; }
+
+:focus-visible {
+  outline: 3px solid rgba(230, 126, 34, 0.55);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+footer {
+  letter-spacing: 0.02em;
+}

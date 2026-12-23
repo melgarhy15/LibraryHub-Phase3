@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} | LibraryHub{% endblock %}
+
+{% block content %}
+<main class="details-main">
+  <div class="home-container">
+    <p class="details-breadcrumb"><a href="{% url 'library:catalog' %}">&larr; Back to Catalog</a></p>
+
+    <section class="details-card">
+      <div class="details-grid">
+        <div class="details-cover-col">
+          <div class="details-book-art details-art-blue">
+            <span class="details-art-title">{{ book.title }}</span>
+            <span class="details-art-author">{{ book.author }}</span>
+          </div>
+          <p class="details-isbn">ISBN: {{ book.isbn }}</p>
+        </div>
+
+        <div>
+          <div class="details-meta-header">
+            <span class="home-book-category">{{ book.get_category_display }}</span>
+            <span class="badge {% if book.status == 'Borrowed' %}badge-borrowed{% else %}badge-available{% endif %}">{{ book.status }}</span>
+          </div>
+          <h1 class="details-title">{{ book.title }}</h1>
+          <p class="details-author">By {{ book.author }}</p>
+
+          <div class="details-synopsis">
+            <h2>About this book</h2>
+            <p>{{ book.description|default:"No description available yet." }}</p>
+          </div>
+
+          <div class="details-specs">
+            <dl>
+              <div><dt>Category</dt><dd>{{ book.get_category_display }}</dd></div>
+              <div><dt>Status</dt><dd>{{ book.status }}</dd></div>
+              <div><dt>Available copies</dt><dd>{{ book.available_copies }} / {{ book.total_copies }}</dd></div>
+            </dl>
+          </div>
+
+          <div class="details-actions">
+            {% if book.status == 'Available' %}
+              {% if user.is_authenticated %}
+                <form method="post" action="{% url 'library:borrow_book' book.pk %}" data-confirm="Borrow this book?">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary">Borrow Book</button>
+                </form>
+              {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn btn-primary">Login to Borrow</a>
+              {% endif %}
+            {% elif user.is_authenticated and book.borrowed_by == user %}
+              <form method="post" action="{% url 'library:return_book' book.pk %}" data-confirm="Return this book?">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Return Book</button>
+              </form>
+            {% else %}
+              <button type="button" class="btn btn-disabled" disabled>Currently Borrowed</button>
+            {% endif %}
+            <a href="{% url 'library:catalog' %}" class="btn btn-secondary">Back to Catalog</a>
+          </div>
+          {% if book.borrow_date %}
+            <p class="details-note">Borrowed on {{ book.borrow_date|date:"M j, Y" }}.</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}

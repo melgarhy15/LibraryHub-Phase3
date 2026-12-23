@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Catalog | LibraryHub{% endblock %}
+
+{% block content %}
+<main class="catalog-main">
+  <div class="home-container">
+    <div class="catalog-header">
+      <h1>Book Catalog</h1>
+      <p>Search by title, author, ISBN, or description, then filter by category and status.</p>
+    </div>
+
+    <section class="catalog-controls">
+      <form method="get" class="catalog-search-form">
+        <div class="search-input-group">
+          <input type="search" name="q" value="{{ query }}" placeholder="Search books...">
+          <button type="submit" class="btn btn-primary">Search</button>
+          {% if query or selected_category or selected_status %}
+            <a href="{% url 'library:catalog' %}" class="btn btn-secondary">Clear</a>
+          {% endif %}
+        </div>
+        <div class="filter-group">
+          <div class="filter-item">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+              <option value="">All categories</option>
+              {% for value, label in categories %}
+                <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+              <option value="">All statuses</option>
+              {% for value, label in statuses %}
+                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-secondary">Apply Filters</button>
+        </div>
+      </form>
+    </section>
+
+    <p class="results-meta">{{ books|length }} book{{ books|length|pluralize }} found</p>
+
+    {% if books %}
+      <div class="home-books-grid">
+        {% for book in books %}
+          <article class="home-book-card {% if book.status == 'Borrowed' %}home-book-card-borrowed{% endif %}">
+            <div class="home-book-cover">
+              <div class="home-book-art home-book-art-navy">
+                <span class="home-book-art-title">{{ book.title }}</span>
+                <span class="home-book-art-author">{{ book.author }}</span>
+              </div>
+            </div>
+            <div class="home-book-body">
+              <div class="home-book-meta">
+                <span class="home-book-category">{{ book.get_category_display }}</span>
+                <span class="badge {% if book.status == 'Borrowed' %}badge-borrowed{% else %}badge-available{% endif %}">{{ book.status }}</span>
+              </div>
+              <h3>{{ book.title }}</h3>
+              <p class="home-book-author">By {{ book.author }}</p>
+              <p class="home-book-desc">{{ book.description|truncatechars:110 }}</p>
+              <p class="home-book-id">ISBN: {{ book.isbn }}</p>
+              <div class="home-book-actions">
+                <a href="{% url 'library:book_details' book.pk %}" class="btn btn-primary">View Details</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="catalog-empty-state">
+        <div class="empty-state-box">
+          <span class="empty-icon">🔍</span>
+          <h3>No books found</h3>
+          <p>Try a different search or clear the filters.</p>
+          <a href="{% url 'library:catalog' %}" class="btn btn-primary">Show All Books</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

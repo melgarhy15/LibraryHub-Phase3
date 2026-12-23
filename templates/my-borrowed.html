@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}My Borrowed Books | LibraryHub{% endblock %}
+
+{% block content %}
+<main class="mb-main">
+  <div class="home-container">
+    <section class="mb-intro">
+      <p class="mb-eyebrow">My Library</p>
+      <h1>My Borrowed Books</h1>
+      <p class="mb-lead">Books you are currently borrowing. Return a book when you finish reading it.</p>
+    </section>
+
+    <section class="mb-summary">
+      <div class="mb-summary-item"><dd>{{ books|length }}</dd><dt>Currently borrowed</dt></div>
+    </section>
+
+    {% if books %}
+      <section class="mb-section">
+        <div class="mb-table-wrap">
+          <table class="mb-table">
+            <thead>
+              <tr><th>Book</th><th>Category</th><th>Borrowed on</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              {% for book in books %}
+                <tr>
+                  <th>
+                    <a href="{% url 'library:book_details' book.pk %}" class="mb-book-title">{{ book.title }}</a>
+                    <div class="mb-book-author">By {{ book.author }}</div>
+                    <div class="mb-book-id">ISBN: {{ book.isbn }}</div>
+                  </th>
+                  <td>{{ book.get_category_display }}</td>
+                  <td>{{ book.borrow_date|date:"M j, Y"|default:"—" }}</td>
+                  <td>
+                    <form method="post" action="{% url 'library:return_book' book.pk %}" data-confirm="Return this book?">
+                      {% csrf_token %}
+                      <button type="submit" class="btn mb-btn-return">Return</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% else %}
+      <section class="mb-empty">
+        <span class="mb-empty-icon">📚</span>
+        <h3>No borrowed books yet</h3>
+        <p>Browse the catalog and borrow your first book.</p>
+        <a href="{% url 'library:catalog' %}" class="btn btn-primary">Browse Books</a>
+      </section>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

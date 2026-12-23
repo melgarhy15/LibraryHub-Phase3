@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}LibraryHub | Online Library{% endblock %}
+
+{% block content %}
+<main>
+  <section class="home-hero">
+    <div class="home-container home-hero-inner">
+      <div>
+        <p class="home-hero-tag"><span aria-hidden="true">📚</span> Welcome to LibraryHub</p>
+        <h1>A smarter way to discover your <span class="home-highlight">next great read.</span></h1>
+        <p class="home-hero-lead">
+          Search our growing collection by title, author, or category,
+          borrow the books you love, and return them when you're done.
+        </p>
+        <div class="home-hero-actions">
+          <a href="{% url 'library:catalog' %}" class="btn home-btn-accent">Browse the Catalog &rarr;</a>
+          {% if not user.is_authenticated %}
+            <a href="{% url 'accounts:register' %}" class="btn home-btn-outline">Create Free Account</a>
+          {% endif %}
+        </div>
+      </div>
+      <figure class="home-hero-art">
+        <div class="home-shelf" aria-hidden="true">
+          <span class="home-spine home-spine-1"></span><span class="home-spine home-spine-2"></span>
+          <span class="home-spine home-spine-3"></span><span class="home-spine home-spine-4"></span>
+          <span class="home-spine home-spine-5"></span><span class="home-spine home-spine-6"></span>
+          <span class="home-spine home-spine-7"></span>
+        </div>
+        <figcaption>New titles added to the shelves every week</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="home-stats">
+    <div class="home-container">
+      <dl class="home-stats-grid">
+        <div class="home-stat"><dt>Books in the catalog</dt><dd>{{ total_books }}</dd></div>
+        <div class="home-stat home-stat-orange"><dt>Registered readers</dt><dd>{{ registered_users }}</dd></div>
+        <div class="home-stat home-stat-dark"><dt>Books currently borrowed</dt><dd>{{ borrowed_books }}</dd></div>
+        <div class="home-stat home-stat-green"><dt>Available for borrowing</dt><dd>{{ available_percentage }}%</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="home-section home-section-alt">
+    <div class="home-container">
+      <div class="home-section-head home-section-head-split">
+        <div>
+          <p class="home-eyebrow">Just Arrived</p>
+          <h2>Newly added books</h2>
+          <p class="home-section-desc">Fresh picks from our shelves</p>
+        </div>
+        <a href="{% url 'library:catalog' %}" class="home-link">View full catalog &rarr;</a>
+      </div>
+
+      {% if latest_books %}
+        <div class="home-books-grid">
+          {% for book in latest_books %}
+            <article class="home-book-card {% if book.status == 'Borrowed' %}home-book-card-borrowed{% endif %}">
+              <div class="home-book-cover">
+                <div class="home-book-art home-book-art-blue">
+                  <span class="home-book-art-title">{{ book.title }}</span>
+                  <span class="home-book-art-author">{{ book.author }}</span>
+                </div>
+              </div>
+              <div class="home-book-body">
+                <div class="home-book-meta">
+                  <span class="home-book-category">{{ book.get_category_display }}</span>
+                  <span class="badge {% if book.status == 'Borrowed' %}badge-borrowed{% else %}badge-available{% endif %}">{{ book.status }}</span>
+                </div>
+                <h3>{{ book.title }}</h3>
+                <p class="home-book-author">By {{ book.author }}</p>
+                <p class="home-book-desc">{{ book.description|truncatechars:110 }}</p>
+                <div class="home-book-actions">
+                  <a href="{% url 'library:book_details' book.pk %}" class="btn btn-primary">View Details</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="home-empty-state">No books have been added yet.</p>
+      {% endif %}
+    </div>
+  </section>
+</main>
+{% endblock %}

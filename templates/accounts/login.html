@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | LibraryHub{% endblock %}
+
+{% block content %}
+<main class="auth-main">
+  <section class="auth-card">
+    <div class="auth-header">
+      <h1>Login</h1>
+      <p>Sign in to explore our collection and borrow books.</p>
+    </div>
+
+    {% if form.non_field_errors %}
+      <p class="badge badge-borrowed">{{ form.non_field_errors.0 }}</p>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <fieldset class="auth-fieldset">
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }} <span class="required-star">*</span></label>
+            {{ field }}
+            {% for error in field.errors %}<p class="text-danger">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+      </fieldset>
+      <button type="submit" class="btn btn-primary btn-block">Login</button>
+    </form>
+
+    <p class="auth-card-footer">
+      Don't have an account?
+      <a href="{% url 'accounts:register' %}" class="auth-link">Sign Up</a>
+    </p>
+  </section>
+</main>
+{% endblock %}
