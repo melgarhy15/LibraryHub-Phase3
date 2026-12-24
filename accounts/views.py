@@ -26,6 +26,10 @@ def login_view(request):
         if form.is_valid():
             user = form.get_user()
             login(request, user)
+            if request.POST.get('remember_me'):
+                request.session.set_expiry(60 * 60 * 24 * 30)
+            else:
+                request.session.set_expiry(0)
             messages.success(request, f'Welcome back, {user.username}!')
             return redirect('/')
     else:

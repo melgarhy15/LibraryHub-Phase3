@@ -1821,3 +1821,35 @@ nav a.active {
 footer {
   letter-spacing: 0.02em;
 }
+
+/* Remember me checkbox on the login page */
+.remember-me {
+  margin: -0.25rem 0 1.25rem;
+}
+
+.remember-me-label {
+  display: flex !important;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 !important;
+  font-size: 0.92rem;
+  font-weight: 500 !important;
+  line-height: 1.4;
+  color: var(--text-dark);
+  cursor: pointer;
+  user-select: none;
+}
+
+.remember-me-label:hover {
+  color: var(--primary-color);
+}
+
+.remember-me input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--primary-color);
+  cursor: pointer;
+}

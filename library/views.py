@@ -52,6 +52,10 @@ def catalog(request):
         'categories': Book.CATEGORY_CHOICES,
         'statuses': Book.STATUS_CHOICES,
     }
+    # AJAX requests receive only the results partial so JavaScript can
+    # update the catalog without reloading the whole page.
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return render(request, 'partials/catalog_results.html', context)
     return render(request, 'catalog.html', context)
 
 

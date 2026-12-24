@@ -7,8 +7,12 @@ return books, and administrators can manage the catalog.
 
 - Home page with library statistics and latest books
 - Book catalog with search, category, and availability filters
+- AJAX live search and filtering: results update without a full page reload,
+  with a normal server-side search fallback if JavaScript is unavailable
 - Book details page with borrow and return actions
 - User registration, login, and logout
+- Django database-backed sessions that end when the browser closes, with an
+  optional 30-day "Remember me" checkbox
 - My Borrowed Books page for each reader
 - Admin dashboard to add, edit, and safely delete books
   (a borrowed book cannot be deleted until it is returned)

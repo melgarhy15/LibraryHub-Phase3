@@ -11,13 +11,11 @@
     </div>
 
     <section class="catalog-controls">
-      <form method="get" class="catalog-search-form">
+      <form method="get" action="{% url 'library:catalog' %}" class="catalog-search-form" id="catalog-search-form">
         <div class="search-input-group">
-          <input type="search" name="q" value="{{ query }}" placeholder="Search books...">
+          <input type="search" name="q" value="{{ query }}" placeholder="Search books..." autocomplete="off">
           <button type="submit" class="btn btn-primary">Search</button>
-          {% if query or selected_category or selected_status %}
-            <a href="{% url 'library:catalog' %}" class="btn btn-secondary">Clear</a>
-          {% endif %}
+          <a href="{% url 'library:catalog' %}" class="btn btn-secondary" id="catalog-clear" {% if not query and not selected_category and not selected_status %}hidden{% endif %}>Clear</a>
         </div>
         <div class="filter-group">
           <div class="filter-item">
@@ -43,44 +41,84 @@
       </form>
     </section>
 
-    <p class="results-meta">{{ books|length }} book{{ books|length|pluralize }} found</p>
-
-    {% if books %}
-      <div class="home-books-grid">
-        {% for book in books %}
-          <article class="home-book-card {% if book.status == 'Borrowed' %}home-book-card-borrowed{% endif %}">
-            <div class="home-book-cover">
-              <div class="home-book-art home-book-art-navy">
-                <span class="home-book-art-title">{{ book.title }}</span>
-                <span class="home-book-art-author">{{ book.author }}</span>
-              </div>
-            </div>
-            <div class="home-book-body">
-              <div class="home-book-meta">
-                <span class="home-book-category">{{ book.get_category_display }}</span>
-                <span class="badge {% if book.status == 'Borrowed' %}badge-borrowed{% else %}badge-available{% endif %}">{{ book.status }}</span>
-              </div>
-              <h3>{{ book.title }}</h3>
-              <p class="home-book-author">By {{ book.author }}</p>
-              <p class="home-book-desc">{{ book.description|truncatechars:110 }}</p>
-              <p class="home-book-id">ISBN: {{ book.isbn }}</p>
-              <div class="home-book-actions">
-                <a href="{% url 'library:book_details' book.pk %}" class="btn btn-primary">View Details</a>
-              </div>
-            </div>
-          </article>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="catalog-empty-state">
-        <div class="empty-state-box">
-          <span class="empty-icon">🔍</span>
-          <h3>No books found</h3>
-          <p>Try a different search or clear the filters.</p>
-          <a href="{% url 'library:catalog' %}" class="btn btn-primary">Show All Books</a>
-        </div>
-      </div>
-    {% endif %}
+    <div id="catalog-results" aria-live="polite">
+      {% include 'partials/catalog_results.html' %}
+    </div>
   </div>
 </main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('catalog-search-form');
+    const results = document.getElementById('catalog-results');
+    const clearButton = document.getElementById('catalog-clear');
+    if (!form || !results) return;
+
+    let debounceTimer;
+    let currentRequest;
+
+    async function updateCatalog() {
+      const params = new URLSearchParams(new FormData(form));
+      Array.from(params.keys()).forEach(function (key) {
+        if (!params.get(key)) params.delete(key);
+      });
+
+      const queryString = params.toString();
+      const url = form.action + (queryString ? '?' + queryString : '');
+
+      if (currentRequest) currentRequest.abort();
+      currentRequest = new AbortController();
+      results.setAttribute('aria-busy', 'true');
+
+      try {
+        // AJAX: ask Django for only the results partial, not the full page.
+        const response = await fetch(url, {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          signal: currentRequest.signal
+        });
+        if (!response.ok) throw new Error('Catalog request failed');
+
+        results.innerHTML = await response.text();
+        window.history.replaceState(null, '', url);
+        if (clearButton) clearButton.hidden = queryString === '';
+      } catch (error) {
+        // If AJAX fails, fall back to the normal full-page search.
+        if (error.name !== 'AbortError') form.submit();
+      } finally {
+        results.removeAttribute('aria-busy');
+      }
+    }
+
+    function clearCatalog(event) {
+      event.preventDefault();
+      form.querySelector('[name="q"]').value = '';
+      form.querySelectorAll('select').forEach(function (select) {
+        select.value = '';
+      });
+      updateCatalog();
+    }
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      updateCatalog();
+    });
+
+    form.querySelector('[name="q"]').addEventListener('input', function () {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(updateCatalog, 300);
+    });
+
+    form.querySelectorAll('select').forEach(function (select) {
+      select.addEventListener('change', updateCatalog);
+    });
+
+    if (clearButton) clearButton.addEventListener('click', clearCatalog);
+
+    results.addEventListener('click', function (event) {
+      if (event.target.closest('.js-catalog-clear')) clearCatalog(event);
+    });
+  });
+</script>
 {% endblock %}

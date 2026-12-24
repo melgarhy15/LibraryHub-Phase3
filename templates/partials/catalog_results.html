@@ -1,0 +1,38 @@
+<p class="results-meta">{{ books|length }} book{{ books|length|pluralize }} found</p>
+
+{% if books %}
+  <div class="home-books-grid">
+    {% for book in books %}
+      <article class="home-book-card {% if book.status == 'Borrowed' %}home-book-card-borrowed{% endif %}">
+        <div class="home-book-cover">
+          <div class="home-book-art home-book-art-navy">
+            <span class="home-book-art-title">{{ book.title }}</span>
+            <span class="home-book-art-author">{{ book.author }}</span>
+          </div>
+        </div>
+        <div class="home-book-body">
+          <div class="home-book-meta">
+            <span class="home-book-category">{{ book.get_category_display }}</span>
+            <span class="badge {% if book.status == 'Borrowed' %}badge-borrowed{% else %}badge-available{% endif %}">{{ book.status }}</span>
+          </div>
+          <h3>{{ book.title }}</h3>
+          <p class="home-book-author">By {{ book.author }}</p>
+          <p class="home-book-desc">{{ book.description|truncatechars:110 }}</p>
+          <p class="home-book-id">ISBN: {{ book.isbn }}</p>
+          <div class="home-book-actions">
+            <a href="{% url 'library:book_details' book.pk %}" class="btn btn-primary">View Details</a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="catalog-empty-state">
+    <div class="empty-state-box">
+      <span class="empty-icon">🔍</span>
+      <h3>No books found</h3>
+      <p>Try a different search or clear the filters.</p>
+      <a href="{% url 'library:catalog' %}" class="btn btn-primary js-catalog-clear">Show All Books</a>
+    </div>
+  </div>
+{% endif %}
